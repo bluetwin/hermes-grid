@@ -1,0 +1,9 @@
+{
+  "brand": "EXAMPLE.TEAM",
+  "core_name": "Core",
+  "colors": {"default": "#2f8dff", "my-app": "#ff5a1f"},
+  "agents": [
+    {"id": "default", "name": "Ada", "role": "Routing", "color": "#f5f7ff", "hood": "up"},
+    {"id": "coder", "name": "Brunel", "role": "Builder", "color": "#3dff8b", "hood": "eng"}
+  ]
+}

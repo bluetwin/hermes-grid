@@ -1,0 +1,11 @@
+{
+  "name": "hermes-grid",
+  "version": "0.1.0",
+  "description": "Hermes Grid: a live, read-only 3D city of your Hermes agents and kanban boards",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "private": true
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hermes Grid City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html, body { margin: 0; height: 100%; background: #02040a; overflow: hidden; } #app { position: fixed; inset: 0; }</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  import { mountCity } from '/city.js';
+  const get = async path => {
+    const r = await fetch(path, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  };
+  mountCity(document.getElementById('app'), {
+    state: () => get('/api/state'),
+    trees: () => get('/api/trees'),
+    replay: hours => get('/api/replay?hours=' + hours),
+  });
+</script>
+</body>
+</html>

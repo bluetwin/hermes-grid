@@ -1,0 +1,14 @@
+name: hermes-grid
+label: Hermes Grid
+kind: standalone
+version: 0.1.0
+description: >
+  Hermes Grid: a live 3D city of the team's agents and kanban boards. Each board is a district,
+  each card a tower, each agent a home, a car and an avatar at work. Read-only: it opens the
+  kanban and session databases with mode=ro and shows names, counts and statuses only, never
+  message, comment or file text. Adds a "Grid" page to the Hermes app; registers no tools, hooks
+  or scheduled tasks.
+author: bluetwin
+manifest_version: 1
+provides_tools: []
+provides_hooks: []

@@ -1,0 +1,9 @@
+{
+  "name": "hermes-grid",
+  "label": "Hermes Grid",
+  "version": "0.1.0",
+  "description": "Read-only routes for the Hermes Grid page.",
+  "tab": { "hidden": true },
+  "entry": "index.js",
+  "api": "plugin_api.py"
+}
