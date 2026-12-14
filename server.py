@@ -82,7 +82,7 @@ class Handler(SimpleHTTPRequestHandler):
                             hours = min(168.0, max(1.0, float(part[6:])))
                     body = json.dumps(grid_data.read_replay(hours)).encode()
                 else:
-                    body = json.dumps(grid_data.build_state()).encode()
+                    body = json.dumps(grid_data.current_state()).encode()
                 code = 200
             except Exception as exc:
                 body = json.dumps({"error": type(exc).__name__}).encode()

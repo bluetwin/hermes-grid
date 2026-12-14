@@ -579,9 +579,28 @@ def session_app(pid: str, source: str | None, cwd: str | None, started: float | 
 
 def read_usage(now: float) -> dict:
     """Tokens per profile over the last 24 h and each profile's latest session activity.
-    Aggregates only: no titles, messages or activity text leave the database."""
-    if now - _usage_cache["at"] < 30:
-        return _usage_cache["data"]
+    Aggregates only: no titles, messages or activity text leave the database.
+    The session databases can be large and busy, so they are read on a side thread: a caller gets the last totals at
+    once and never waits on them, except for a moment the first time so the first page is complete."""
+    if now - _usage_cache["at"] >= 30 and not _usage_cache.get("busy"):
+        _usage_cache["busy"] = True
+        worker = threading.Thread(target=_usage_worker, args=(now,), daemon=True, name="hermes-grid-usage")
+        worker.start()
+        if not _usage_cache["at"]:
+            worker.join(1.5)
+    return _usage_cache["data"]
+
+
+def _usage_worker(now: float) -> None:
+    try:
+        _refresh_usage(now)
+    except Exception:
+        pass
+    finally:
+        _usage_cache.update(at=time.time(), busy=False)
+
+
+def _refresh_usage(now: float) -> None:
     out = {}
     apps = {slug for slug, _, _ in board_files() if slug != "default"}
     repos: dict[str, dict] = {}
@@ -785,6 +804,41 @@ def read_caps() -> dict:
     except Exception:
         pass
     return out
+
+
+_state: dict = {"data": None, "busy": False, "done": threading.Event()}
+_state_lock = threading.Lock()
+STATE_FRESH_S, STATE_WAIT_S, STATE_FIRST_WAIT_S = 1.0, 2.0, 30.0
+
+
+def _state_worker() -> None:
+    try:
+        _state["data"] = build_state()
+    except Exception:
+        pass
+    finally:
+        with _state_lock:
+            _state["busy"] = False
+            _state["done"].set()
+
+
+def current_state() -> dict:
+    """The state for a page. It is built on a side thread, one build at a time, and a caller waits at most two seconds
+    for it: when the machine is busy and the databases answer slowly, the page gets the last good state (its `at` says
+    how old) at once, and the city stays on screen. Only the very first caller waits longer."""
+    with _state_lock:
+        data = _state["data"]
+        if data and time.time() - data["at"] < STATE_FRESH_S:
+            return data
+        if not _state["busy"]:
+            _state["busy"] = True
+            _state["done"] = threading.Event()
+            threading.Thread(target=_state_worker, daemon=True, name="hermes-grid-state").start()
+        done = _state["done"]
+    done.wait(STATE_WAIT_S if data else STATE_FIRST_WAIT_S)
+    if _state["data"] is None:
+        raise TimeoutError("state not ready")
+    return _state["data"]
 
 
 def build_state() -> dict:

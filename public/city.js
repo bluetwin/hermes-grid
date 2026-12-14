@@ -1793,19 +1793,23 @@ function apply(s) {
   setTimeout(rebuildBridges, 1600);
 }
 
+let polling = false;
 async function poll() {
-  if (replay) return;
+  if (replay || polling) return;        // one request at a time: a slow answer must not pile more requests onto the server
+  polling = true;
   try {
     const fresh = await api.state();
     if (dead || replay) return;
     apply(fresh);
     $('err').style.display = 'none';
-    $('c-sync').textContent = 'SYNCED ' + new Date().toLocaleTimeString([], { hour12: false });
+    // the server hands out its last good state while a refresh is slow, so the clock shows the data's own time
+    const age = Date.now() / 1000 - fresh.at, at = new Date(fresh.at * 1000).toLocaleTimeString([], { hour12: false });
+    $('c-sync').textContent = (age > 20 ? 'SLOW · DATA FROM ' : 'SYNCED ') + at;
   } catch (e) {
     $('err').style.display = 'block';
     window.__lastErr = e.stack;
     $('err').textContent = 'DATA LINK LOST · ' + e.message + ' · RETRYING';
-  }
+  } finally { polling = false; }
 }
 
 // ---------------------------------------------------------------- power companies: the model providers that feed the city

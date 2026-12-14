@@ -33,7 +33,7 @@ router = APIRouter()
 
 @router.get("/state")
 def state():
-    return _data().build_state()
+    return _data().current_state()
 
 
 @router.get("/trees")
